@@ -4,7 +4,10 @@ import { NxAppWebpackPlugin } from '@nx/webpack/app-plugin';
 
 export default {
   output: {
-    path: join(import.meta.dirname, '../../../dist/apps/server/api-gateway'),
+    path: join(
+      import.meta.dirname,
+      '../../../dist/apps/server/storefront-gateway',
+    ),
     clean: true,
     ...(process.env.NODE_ENV !== 'production' && {
       devtoolModuleFilenameTemplate: '[absolute-resource-path]',

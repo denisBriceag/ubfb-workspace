@@ -6,6 +6,7 @@ allowBuilds:
   nx: true
   protobufjs: true
   unrs-resolver: true
+  '@nestjs/core': false
 
 autoInstallPeers: true
 

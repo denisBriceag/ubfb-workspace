@@ -5,11 +5,12 @@ import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 
 import { AppModule } from './app/app.module';
-import type { ApiGatewayEnv } from './env';
+import type { StorefrontGatewayEnv } from './env';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const config = app.get<ConfigService<ApiGatewayEnv, true>>(ConfigService);
+  const config =
+    app.get<ConfigService<StorefrontGatewayEnv, true>>(ConfigService);
 
   app.setGlobalPrefix('api');
 
@@ -23,14 +24,16 @@ async function bootstrap() {
   app.useGlobalPipes(new StandardSchemaValidationPipe());
 
   app.enableCors({
-    origin: config.getOrThrow('FE_ADMIN_URL', { infer: true }),
+    origin: config.getOrThrow('FE_STOREFRONT_URL', { infer: true }),
     methods: config.getOrThrow('CORS_METHODS', { infer: true }),
     credentials: true,
   });
 
   app.enableShutdownHooks();
 
-  await app.listen(config.getOrThrow('API_GATEWAY_PORT', { infer: true }));
+  await app.listen(
+    config.getOrThrow('STOREFRONT_GATEWAY_PORT', { infer: true }),
+  );
 }
 
 void bootstrap();

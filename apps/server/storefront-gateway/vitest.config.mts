@@ -4,10 +4,10 @@ import { nxCopyAssetsPlugin } from '@nx/vite/plugins/nx-copy-assets.plugin';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../../../node_modules/.vite/apps/server/api-gateway',
+  cacheDir: '../../../node_modules/.vite/apps/server/storefront-gateway',
   plugins: [nxViteTsPaths(), nxCopyAssetsPlugin(['*.md'])],
   test: {
-    name: 'api-gateway',
+    name: 'storefront-gateway',
     watch: false,
     globals: true,
     environment: 'node',
@@ -15,7 +15,7 @@ export default defineConfig(() => ({
     passWithNoTests: true,
     reporters: ['default'],
     coverage: {
-      reportsDirectory: '../../../coverage/apps/server/api-gateway',
+      reportsDirectory: '../../../coverage/apps/server/storefront-gateway',
       provider: 'v8' as const,
     },
   },

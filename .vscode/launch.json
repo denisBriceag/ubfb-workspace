@@ -22,9 +22,9 @@
     {
       "type": "node",
       "request": "launch",
-      "name": "Debug api-gateway with Nx",
+      "name": "Debug admin-gateway with Nx",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["exec", "nx", "serve", "api-gateway"],
+      "runtimeArgs": ["exec", "nx", "serve", "admin-gateway"],
       "env": {
         "NODE_OPTIONS": "--inspect=9230"
       },
@@ -33,7 +33,7 @@
       "skipFiles": ["<node_internals>/**"],
       "sourceMaps": true,
       "outFiles": [
-        "${workspaceFolder}/dist/apps/server/api-gateway/**/*.(m|c|)js",
+        "${workspaceFolder}/dist/apps/server/admin-gateway/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     },
@@ -52,6 +52,24 @@
       "sourceMaps": true,
       "outFiles": [
         "${workspaceFolder}/dist/apps/server/users/**/*.(m|c|)js",
+        "!**/node_modules/**"
+      ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Debug storefront-gateway with Nx",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["exec", "nx", "serve", "storefront-gateway"],
+      "env": {
+        "NODE_OPTIONS": "--inspect=9232"
+      },
+      "console": "integratedTerminal",
+      "internalConsoleOptions": "neverOpen",
+      "skipFiles": ["<node_internals>/**"],
+      "sourceMaps": true,
+      "outFiles": [
+        "${workspaceFolder}/dist/apps/server/storefront-gateway/**/*.(m|c|)js",
         "!**/node_modules/**"
       ]
     }

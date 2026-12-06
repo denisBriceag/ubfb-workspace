@@ -44,7 +44,12 @@ export default [
       '@typescript-eslint/naming-convention': [
         'error',
         {
-          selector: ['classProperty', 'classMethod', 'accessor', 'parameterProperty'],
+          selector: [
+            'classProperty',
+            'classMethod',
+            'accessor',
+            'parameterProperty',
+          ],
           modifiers: ['private'],
           format: ['camelCase'],
           leadingUnderscore: 'require',
