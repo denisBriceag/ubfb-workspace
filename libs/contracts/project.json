@@ -5,6 +5,16 @@
   "projectType": "library",
   "tags": ["type:contracts"],
   "targets": {
+    "generate": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{projectRoot}/proto/**/*.proto"],
+      "outputs": ["{projectRoot}/src/generated"],
+      "options": {
+        "cwd": "{projectRoot}",
+        "command": "protoc -I=proto --plugin=protoc-gen-ts_proto=../../node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=src/generated --ts_proto_opt=nestJs=true,useDate=false proto/users.proto"
+      }
+    },
     "typecheck": {
       "executor": "nx:run-commands",
       "cache": true,

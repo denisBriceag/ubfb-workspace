@@ -14,10 +14,16 @@
     "start:users": "nx serve users",
     "build:users": "nx build users --configuration=development",
     "lint:users": "nx lint users",
-    "test:users": "nx test users"
+    "test:users": "nx test users",
+    "typeorm:users": "tsx --tsconfig apps/server/users/tsconfig.app.json node_modules/typeorm/cli.js -d apps/server/users/src/database/data-source.ts",
+    "migration:generate:users": "pnpm typeorm:users migration:generate",
+    "migration:run:users": "pnpm typeorm:users migration:run",
+    "migration:revert:users": "pnpm typeorm:users migration:revert",
+    "migration:show:users": "pnpm typeorm:users migration:show",
+    "proto:generate": "nx run contracts:generate"
   },
   "private": true,
-  "packageManager": "pnpm@12.9.1",
+  "packageManager": "pnpm@12.21.0",
   "devDependencies": {
     "@angular-devkit/core": "~22.2.5",
     "@angular-devkit/schematics": "~22.2.5",
@@ -53,7 +59,9 @@
     "jsonc-eslint-parser": "^2.4.2",
     "nx": "23.3.0",
     "prettier": "~3.9.10",
+    "ts-proto": "^2.23.5",
     "tslib": "^2.8.1",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.1",
     "vite": "^8.3.5",
@@ -76,9 +84,13 @@
     "@nestjs/core": "^12.3.2",
     "@nestjs/microservices": "^12.3.2",
     "@nestjs/platform-express": "^12.3.2",
+    "@nestjs/typeorm": "^12.0.2",
+    "dotenv": "^18.0.10",
     "helmet": "^8.3.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "typeorm": "^1.1.2",
     "zod": "^4.6.7"
   }
 }

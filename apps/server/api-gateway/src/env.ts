@@ -1,15 +1,16 @@
 import { z } from 'zod';
 
-export const envSchema = z.object({
+export const apiGatewayEnvSchema = z.object({
   NODE_ENV: z
-    .enum(['development', 'production', 'test'])
+    .enum(['development', 'test', 'production'])
     .default('development'),
-  PORT: z.coerce.number().default(3000),
-  FE_ADMIN_URL: z.url().default('http://localhost:4200'),
-  CORS_METHODS: z
-    .string()
-    .default('')
-    .transform((v) => v.split(',').filter(Boolean)),
+  API_GATEWAY_PORT: z.coerce.number().int().min(1).max(65535),
+  REDIS_HOST: z.string().min(1),
+  REDIS_PORT: z.coerce.number().int().min(1).max(65535),
+  AUTH_GRPC_URL: z.string().min(1),
+  USERS_GRPC_URL: z.string().min(1),
+  FE_ADMIN_URL: z.string(),
+  CORS_METHODS: z.string(),
 });
 
-export type Env = z.infer<typeof envSchema>;
+export type ApiGatewayEnv = z.infer<typeof apiGatewayEnvSchema>;

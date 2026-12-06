@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
-import { envSchema } from '../env';
+import { authEnvSchema } from '../env';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 
@@ -12,7 +12,9 @@ import { AuthService } from './auth.service';
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: join(process.cwd(), 'apps', 'server', 'auth', '.env'),
-      validationSchema: envSchema,
+      validationSchema: authEnvSchema,
+      skipProcessEnv: true,
+      cache: true,
     }),
   ],
   controllers: [AuthController],

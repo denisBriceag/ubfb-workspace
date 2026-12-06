@@ -5,11 +5,11 @@ import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
 
 import { AppModule } from './app/app.module';
-import type { Env } from './env';
+import type { ApiGatewayEnv } from './env';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  const config = app.get<ConfigService<ApiGatewayEnv, true>>(ConfigService);
 
   app.setGlobalPrefix('api');
 
@@ -30,7 +30,7 @@ async function bootstrap() {
 
   app.enableShutdownHooks();
 
-  await app.listen(config.getOrThrow('PORT', { infer: true }));
+  await app.listen(config.getOrThrow('API_GATEWAY_PORT', { infer: true }));
 }
 
 void bootstrap();

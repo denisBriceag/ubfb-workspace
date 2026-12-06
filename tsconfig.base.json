@@ -15,7 +15,7 @@
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
-      "@ubfb-workspace/contracts": ["./libs/contracts/src/index.ts"]
+      "@ubfb-workspace/contracts": ["./libs/contracts/src/index.ts"],
     }
   },
   "exclude": ["node_modules", "tmp"]
