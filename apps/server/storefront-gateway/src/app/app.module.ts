@@ -6,6 +6,8 @@ import { ConfigModule } from '@nestjs/config';
 import { storefrontGatewayEnvSchema } from '../env';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { UsersGrpcModule } from '@ubfb-workspace/users-client';
+import { UsersController } from './users/users.controller';
 
 @Module({
   imports: [
@@ -22,8 +24,9 @@ import { AppService } from './app.service';
       skipProcessEnv: true,
       cache: true,
     }),
+    UsersGrpcModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, UsersController],
   providers: [AppService],
 })
 export class AppModule {}
