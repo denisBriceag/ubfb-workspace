@@ -3,10 +3,12 @@ import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
+import { UsersGrpcModule } from '@ubfb-workspace/users-client';
+import { SessionModule } from '@ubfb-workspace/session';
+
 import { storefrontGatewayEnvSchema } from '../env';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersGrpcModule } from '@ubfb-workspace/users-client';
 import { UsersController } from './users/users.controller';
 
 @Module({
@@ -23,6 +25,11 @@ import { UsersController } from './users/users.controller';
       validationSchema: storefrontGatewayEnvSchema,
       skipProcessEnv: true,
       cache: true,
+    }),
+    SessionModule.register({
+      scope: 'storefront',
+      cookieName: 'storefront_sid',
+      ttlSeconds: 7 * 24 * 60 * 60,
     }),
     UsersGrpcModule,
   ],

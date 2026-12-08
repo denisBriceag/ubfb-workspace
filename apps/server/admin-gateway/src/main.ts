@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 
 import { AppModule } from './app/app.module';
 import type { AdminGatewayEnv } from './env';
@@ -12,6 +13,8 @@ async function bootstrap() {
   const config = app.get<ConfigService<AdminGatewayEnv, true>>(ConfigService);
 
   app.setGlobalPrefix('api');
+
+  app.use(cookieParser());
 
   app.use(
     helmet({
