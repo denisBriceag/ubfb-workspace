@@ -1,0 +1,31 @@
+
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc StartAuthentication(StartAuthenticationRequest)
+    returns (StartAuthenticationResponse);
+}
+
+enum AuthenticationApplication {
+  AUTHENTICATION_APPLICATION_UNSPECIFIED = 0;
+  AUTHENTICATION_APPLICATION_ADMIN = 1;
+  AUTHENTICATION_APPLICATION_STOREFRONT = 2;
+}
+
+enum AuthenticationFlow {
+  AUTHENTICATION_FLOW_UNSPECIFIED = 0;
+  AUTHENTICATION_FLOW_LOGIN = 1;
+  AUTHENTICATION_FLOW_REGISTRATION = 2;
+}
+
+message StartAuthenticationRequest {
+  AuthenticationApplication application = 1;
+  AuthenticationFlow flow = 2;
+}
+
+message StartAuthenticationResponse {
+  string authorization_url = 1;
+  string state = 2;
+}

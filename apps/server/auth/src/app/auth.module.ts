@@ -4,8 +4,9 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 import { authEnvSchema } from '../env';
-import { AuthController } from './auth.controller';
-import { AuthService } from './auth.service';
+import { OAuthController } from './oauth/oauth.controller';
+import { OAuthService } from './oauth/oauth.service';
+import { OAuthStateStore } from './oauth/oauth-state.store';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { AuthService } from './auth.service';
       cache: true,
     }),
   ],
-  controllers: [AuthController],
-  providers: [AuthService],
+  controllers: [OAuthController],
+  providers: [OAuthService, OAuthStateStore],
 })
 export class AuthModule {}

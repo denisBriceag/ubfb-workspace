@@ -4,7 +4,7 @@ import { ConfigModule } from '@nestjs/config';
 
 import { RedisConnection } from './redis-connection.service';
 import { SessionCookieService } from './session-cookie.service';
-import { SessionStore } from './session-store.service';
+import { SessionStore } from './session.store';
 
 import { SESSION_OPTIONS, type SessionOptions } from './session.types';
 

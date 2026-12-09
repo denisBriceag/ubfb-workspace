@@ -3,8 +3,13 @@
   "version": "0.0.1",
   "private": true,
   "type": "commonjs",
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "sideEffects": false,
+  "exports": {
+    "./auth": "./src/auth/index.ts",
+    "./orders": "./src/orders/index.ts",
+    "./grpc/users": "./src/generated/users.ts",
+    "./grpc/auth": "./src/generated/auth.ts"
+  },
   "dependencies": {
     "tslib": "^2.8.1",
     "zod": "^4.6.7"

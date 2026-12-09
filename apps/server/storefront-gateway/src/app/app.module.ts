@@ -4,12 +4,13 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 import { UsersGrpcModule } from '@ubfb-workspace/users-client';
+import { AuthGrpcModule } from '@ubfb-workspace/auth-client';
 import { SessionModule } from '@ubfb-workspace/session';
 
 import { storefrontGatewayEnvSchema } from '../env';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
 import { UsersController } from './users/users.controller';
+import { HealthController } from './health/health.controller';
+import { StorefrontAuthController } from './auth/auth.controller';
 
 @Module({
   imports: [
@@ -32,8 +33,8 @@ import { UsersController } from './users/users.controller';
       ttlSeconds: 7 * 24 * 60 * 60,
     }),
     UsersGrpcModule,
+    AuthGrpcModule,
   ],
-  controllers: [AppController, UsersController],
-  providers: [AppService],
+  controllers: [HealthController, UsersController, StorefrontAuthController],
 })
 export class AppModule {}

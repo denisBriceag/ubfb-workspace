@@ -15,6 +15,10 @@ export const authEnvSchema = z.object({
   REDIS_PORT: z.coerce.number().int().min(1).max(65535),
   KEYCLOAK_BASE_URL: z.url(),
   KEYCLOAK_REALM: z.string().min(1),
+  OIDC_ADMIN_BFF_CLIENT_ID: z.string().min(1),
+  OIDC_ADMIN_BFF_REDIRECT_URI: z.string().url(),
+  OIDC_STOREFRONT_BFF_CLIENT_ID: z.string().min(1),
+  OIDC_STOREFRONT_BFF_REDIRECT_URI: z.string().url(),
 });
 
 export type AuthEnv = z.infer<typeof authEnvSchema>;

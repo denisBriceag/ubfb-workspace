@@ -12,7 +12,7 @@
       "outputs": ["{projectRoot}/src/generated"],
       "options": {
         "cwd": "{projectRoot}",
-        "command": "protoc -I=proto --plugin=protoc-gen-ts_proto=../../node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=src/generated --ts_proto_opt=nestJs=true,useDate=false proto/users.proto"
+        "command": "rm -rf src/generated && mkdir -p src/generated && protoc -I=proto --plugin=protoc-gen-ts_proto=../../node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=src/generated --ts_proto_opt=nestJs=true,useDate=false proto/*.proto"
       }
     },
     "typecheck": {

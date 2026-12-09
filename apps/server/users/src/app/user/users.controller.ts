@@ -1,19 +1,23 @@
 import { Controller } from '@nestjs/common';
 
 import {
-  type EnsureUserRequest,
-  type EnsureUserResponse, GetUserByIdentityRequest, GetUserByIdentityResponse,
+  EnsureUserRequest,
+  EnsureUserResponse,
+  GetUserByIdentityRequest,
+  GetUserByIdentityResponse,
   GetUserRequest,
   GetUserResponse,
-  type User,
-  type UsersServiceController,
+  UsersServiceController,
   UsersServiceControllerMethods,
-} from '@ubfb-workspace/contracts';
+} from '@ubfb-workspace/contracts/grpc/users';
 
 import { ensureUserSchema } from './schemas/ensure-user.schema';
 import { UsersService } from './users.service';
 import { toProtoUser } from './utils/to-proto-user.util';
-import { getUserByIdentitySchema, getUserSchema } from './schemas/get-user.schema';
+import {
+  getUserByIdentitySchema,
+  getUserSchema,
+} from './schemas/get-user.schema';
 import { rethrowAsGrpc } from './errors/user.grpc-errors';
 
 @Controller()
@@ -48,9 +52,7 @@ export class UsersController implements UsersServiceController {
   ): Promise<GetUserByIdentityResponse> {
     try {
       const input = getUserByIdentitySchema.parse(request);
-      const user = await this._usersService.getUserByIdentity(
-        input.identityId,
-      );
+      const user = await this._usersService.getUserByIdentity(input.identityId);
 
       return {
         user: toProtoUser(user),
