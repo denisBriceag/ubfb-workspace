@@ -1,22 +1,45 @@
 {
+  "enabledPlugins": {
+    "nx@nx-claude-plugins": true,
+    "superpowers@claude-plugins-official": true,
+    "ponytail@ponytail": true
+  },
   "extraKnownMarketplaces": {
     "nx-claude-plugins": {
       "source": {
         "source": "github",
         "repo": "nrwl/nx-ai-agents-config"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "github",
+        "repo": "dietrichgebert/ponytail"
+      }
     }
   },
-  "enabledPlugins": {
-    "nx@nx-claude-plugins": true
-  },
   "sandbox": {
-    "filesystem": {
-      "allowRead": ["/tmp/.nx", "~/.nx"],
-      "allowWrite": ["/tmp/.nx", "~/.nx"]
-    },
     "network": {
-      "allowUnixSockets": ["/tmp/.nx", "~/.nx"]
+      "allowUnixSockets": [
+        "/tmp/.nx",
+        "~/.nx"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "/tmp/.nx",
+        "~/.nx"
+      ],
+      "allowRead": [
+        "/tmp/.nx",
+        "~/.nx"
+      ]
     }
   }
 }
