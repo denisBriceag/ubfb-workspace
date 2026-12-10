@@ -14,3 +14,6 @@ peerDependencyRules:
   allowedVersions:
     '@nx/nest>@nestjs/common': '12'
     '@nx/nest>@nestjs/core': '12'
+
+overrides:
+  '@angular-devkit/build-angular': '-'
