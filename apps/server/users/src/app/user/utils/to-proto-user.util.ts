@@ -1,5 +1,5 @@
 import type { UserEntity } from '../user.entity';
-import type { User } from '@ubfb-workspace/contracts/grpc/users';
+import type { User } from '@ubfb-workspace/grpc-contracts/users';
 import { toTimestamp } from './to-timestamp.util';
 
 export function toProtoUser(entity: UserEntity): User {

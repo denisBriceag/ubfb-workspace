@@ -2,8 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
 import { ClientsModule, Transport } from '@nestjs/microservices';
-
-import { join } from 'node:path';
+import { grpcProtoPath } from '@ubfb-workspace/grpc-contracts';
 
 import { AuthGrpcClient } from './auth-grpc.client';
 import { AUTH_GRPC_CLIENT } from './auth-grpc.const';
@@ -21,13 +20,7 @@ import { AUTH_GRPC_CLIENT } from './auth-grpc.const';
           transport: Transport.GRPC,
           options: {
             package: 'auth',
-            protoPath: join(
-              process.cwd(),
-              'libs',
-              'contracts',
-              'proto',
-              'auth.proto',
-            ),
+            protoPath: grpcProtoPath('auth'),
             url: config.getOrThrow('AUTH_GRPC_URL', { infer: true }),
           },
         }),

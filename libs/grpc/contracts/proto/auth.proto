@@ -1,0 +1,58 @@
+
+syntax = "proto3";
+
+package auth;
+
+service AuthService {
+  rpc StartAuthentication(StartAuthenticationRequest)
+    returns (StartAuthenticationResponse);
+
+  rpc CompleteAuthentication(CompleteAuthenticationRequest)
+    returns (CompleteAuthenticationResponse);
+}
+
+enum AuthenticationApplication {
+  AUTHENTICATION_APPLICATION_UNSPECIFIED = 0;
+  AUTHENTICATION_APPLICATION_ADMIN = 1;
+  AUTHENTICATION_APPLICATION_STOREFRONT = 2;
+}
+
+enum AuthenticationFlow {
+  AUTHENTICATION_FLOW_UNSPECIFIED = 0;
+  AUTHENTICATION_FLOW_LOGIN = 1;
+  AUTHENTICATION_FLOW_REGISTRATION = 2;
+}
+
+message StartAuthenticationRequest {
+  AuthenticationApplication application = 1;
+  AuthenticationFlow flow = 2;
+}
+
+message StartAuthenticationResponse {
+  string authorization_url = 1;
+  string state = 2;
+}
+
+
+message CompleteAuthenticationRequest {
+  AuthenticationApplication application = 1;
+  string code = 2;
+  string state = 3;
+}
+
+message CompleteAuthenticationResponse {
+  string identity_id = 1;
+
+  string email = 2;
+  bool email_verified = 3;
+
+  repeated string roles = 4;
+
+  string access_token = 5;
+  string refresh_token = 6;
+  string id_token = 7;
+
+  int32 access_expires_in = 8;
+  int32 refresh_expires_in = 9;
+}
+

@@ -3,22 +3,18 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/contracts/src",
   "projectType": "library",
-  "tags": ["type:contracts"],
+  "tags": [
+    "type:contracts",
+    "scope:shared"
+  ],
   "targets": {
-    "generate": {
-      "executor": "nx:run-commands",
-      "cache": true,
-      "inputs": ["{projectRoot}/proto/**/*.proto"],
-      "outputs": ["{projectRoot}/src/generated"],
-      "options": {
-        "cwd": "{projectRoot}",
-        "command": "rm -rf src/generated && mkdir -p src/generated && protoc -I=proto --plugin=protoc-gen-ts_proto=../../node_modules/.bin/protoc-gen-ts_proto --ts_proto_out=src/generated --ts_proto_opt=nestJs=true,useDate=false proto/*.proto"
-      }
-    },
     "typecheck": {
       "executor": "nx:run-commands",
       "cache": true,
-      "inputs": ["default", "^production"],
+      "inputs": [
+        "default",
+        "^production"
+      ],
       "options": {
         "command": "tsc --noEmit -p libs/contracts/tsconfig.lib.json"
       }

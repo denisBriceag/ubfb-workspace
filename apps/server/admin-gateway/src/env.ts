@@ -9,7 +9,7 @@ export const adminGatewayEnvSchema = z.object({
   REDIS_PORT: z.coerce.number().int().min(1).max(65535),
   AUTH_GRPC_URL: z.string().min(1),
   USERS_GRPC_URL: z.string().min(1),
-  FE_ADMIN_URL: z.string(),
+  FE_ADMIN_URL: z.url(),
   CORS_METHODS: z.string(),
 });
 

@@ -8,7 +8,9 @@ import {
   AuthenticationApplication,
   AuthenticationFlow,
   StartAuthenticationResponse,
-} from '@ubfb-workspace/contracts/grpc/auth';
+  CompleteAuthenticationResponse,
+  CompleteAuthenticationRequest,
+} from '@ubfb-workspace/grpc-contracts/auth';
 
 import { firstValueFrom, timeout } from 'rxjs';
 
@@ -38,6 +40,16 @@ export class AuthGrpcClient implements OnModuleInit {
           flow: AuthenticationFlow.AUTHENTICATION_FLOW_LOGIN,
         })
         .pipe(timeout({ first: 5000 })),
+    );
+  }
+
+  async completeAuthentication(
+    request: CompleteAuthenticationRequest,
+  ): Promise<CompleteAuthenticationResponse> {
+    return firstValueFrom(
+      this._authService
+        .completeAuthentication(request)
+        .pipe(timeout({ first: 20_000 })),
     );
   }
 }

@@ -19,7 +19,7 @@ export default {
       assets: [
         './src/assets',
         {
-          input: '../../../libs/contracts/proto',
+          input: '../../../libs/grpc/contracts/proto',
           glob: '*.proto',
           output: 'proto',
         },

@@ -1,5 +1,3 @@
-import { join } from 'node:path';
-
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import type {
@@ -8,6 +6,7 @@ import {
   GrpcExceptionFilter,
 } from '@nestjs/microservices';
 import { Transport } from '@nestjs/microservices';
+import { grpcProtoPath } from '@ubfb-workspace/grpc-contracts';
 
 import { AuthModule } from './app/auth.module';
 import type { AuthEnv } from './env';
@@ -21,13 +20,7 @@ async function bootstrap() {
         transport: Transport.GRPC,
         options: {
           package: 'auth',
-          protoPath: join(
-            process.cwd(),
-            'libs',
-            'contracts',
-            'proto',
-            'auth.proto',
-          ),
+          protoPath: grpcProtoPath('auth'),
 
           url: `${config.getOrThrow('AUTH_GRPC_HOST', {
             infer: true,

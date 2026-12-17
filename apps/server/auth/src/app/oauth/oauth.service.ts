@@ -6,13 +6,26 @@ import { ConfigService } from '@nestjs/config';
 import type { AuthEnv } from '../../env';
 import { OAuthStateStore } from './oauth-state.store';
 
-import type { StartOAuthInput, StartOAuthResult } from './oauth.types';
+import type {
+  OAuthApplication,
+  StartOAuthInput,
+  StartOAuthResult,
+} from './oauth.types';
+import { OidcProvider } from './oidic-provider.service';
+import {
+  InvalidOAuthCallbackError,
+  OAuthAccessDeniedError,
+  OAuthStateInvalidError,
+} from './oauth.errors';
+import { VerifiedAuthentication } from './oidc.types';
+import { Role, STAFF_ROLES } from '@ubfb-workspace/contracts/auth';
 
 @Injectable()
 export class OAuthService {
   constructor(
     private readonly _config: ConfigService<AuthEnv, true>,
     private readonly _stateStore: OAuthStateStore,
+    private readonly _oidcProvider: OidcProvider,
   ) {}
 
   async startAuthentication(input: StartOAuthInput): Promise<StartOAuthResult> {
@@ -24,14 +37,17 @@ export class OAuthService {
       .digest('base64url');
     const client = {
       id: this._config.getOrThrow(
-        `OIDC_${input.application === 'admin' ? 'ADMIN' : 'STOREFRONT'}_BFF_CLIENT_ID`,
+        `OIDC_${input.application === 'admin' ? 'ADMIN' : 'STOREFRONT'}_GATEWAY_CLIENT_ID`,
         {
           infer: true,
         },
       ),
-      redirectUri: this._config.getOrThrow(`OIDC_${input.application === 'admin' ? 'ADMIN' : 'STOREFRONT'}_BFF_REDIRECT_URI`, {
-        infer: true,
-      }),
+      redirectUri: this._config.getOrThrow(
+        `OIDC_${input.application === 'admin' ? 'ADMIN' : 'STOREFRONT'}_GATEWAY_REDIRECT_URI`,
+        {
+          infer: true,
+        },
+      ),
     };
     const baseUrl = this._config
       .getOrThrow('KEYCLOAK_BASE_URL', {
@@ -66,5 +82,87 @@ export class OAuthService {
       authorizationUrl: authorizationUrl.toString(),
       state,
     };
+  }
+
+  /**
+   * @description 1. We validate basic callback parameters
+   * 2. Atomically read and delete the OAuth state.
+   * 3. Ensure the transaction belongs to this app.
+   * 4. Verify that the redirect URI was not changed.
+   * 5. Exchange code and verify tokens with jose.
+   * 6. Check if the user may access this application.
+   * 7. Return verified identity and token data.
+   * */
+  async completeAuthentication(input: {
+    application: OAuthApplication;
+    code: string;
+    state: string;
+  }): Promise<VerifiedAuthentication> {
+    const { application, code, state } = input;
+
+    if (
+      !/^[A-Za-z0-9_-]{43}$/.test(state) ||
+      typeof code !== 'string' ||
+      !code.trim() ||
+      code.length > 4096
+    ) {
+      throw new InvalidOAuthCallbackError();
+    }
+
+    const savedState = await this._stateStore.consume(state);
+
+    if (!savedState) {
+      throw new OAuthStateInvalidError();
+    }
+
+    if (savedState.application !== application || savedState.flow !== 'login') {
+      throw new OAuthStateInvalidError();
+    }
+
+    const expectedRedirectUri = this._oidcProvider.getRedirectUri(application);
+
+    if (savedState.redirectUri !== expectedRedirectUri) {
+      throw new OAuthStateInvalidError();
+    }
+
+    const authentication = await this._oidcProvider.exchangeCode({
+      application,
+      code,
+      codeVerifier: savedState.codeVerifier,
+      nonce: savedState.nonce,
+      redirectUri: savedState.redirectUri,
+    });
+
+    this._assertApplicationAccess(application, authentication.roles);
+
+    return authentication;
+  }
+
+  private _assertApplicationAccess(
+    application: OAuthApplication,
+    roles: string[],
+  ): void {
+    switch (application) {
+      case 'admin': {
+        const isStaff = roles.some((role) => STAFF_ROLES.has(role as Role));
+
+        if (!isStaff) {
+          throw new OAuthAccessDeniedError();
+        }
+
+        return;
+      }
+
+      case 'storefront': {
+        if (!roles.includes(Role.CUSTOMER)) {
+          throw new OAuthAccessDeniedError();
+        }
+
+        return;
+      }
+
+      default:
+        throw new OAuthAccessDeniedError();
+    }
   }
 }

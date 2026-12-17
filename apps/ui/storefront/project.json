@@ -4,7 +4,7 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/ui/storefront/src",
-  "tags": ["scope:storefront", "type:app"],
+  "tags": ["scope:client", "scope:storefront", "type:app"],
   "targets": {
     "build": {
       "executor": "@angular/build:application",
@@ -59,7 +59,8 @@
       "executor": "@angular/build:dev-server",
       "defaultConfiguration": "development",
       "options": {
-        "port": 4201
+        "port": 4201,
+        "proxyConfig": "apps/ui/storefront/proxy.conf.json"
       },
       "configurations": {
         "production": {

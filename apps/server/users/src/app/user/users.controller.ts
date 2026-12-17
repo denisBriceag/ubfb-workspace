@@ -9,7 +9,7 @@ import {
   GetUserResponse,
   UsersServiceController,
   UsersServiceControllerMethods,
-} from '@ubfb-workspace/contracts/grpc/users';
+} from '@ubfb-workspace/grpc-contracts/users';
 
 import { ensureUserSchema } from './schemas/ensure-user.schema';
 import { UsersService } from './users.service';
@@ -26,12 +26,16 @@ export class UsersController implements UsersServiceController {
   constructor(private readonly _usersService: UsersService) {}
 
   async ensureUser(request: EnsureUserRequest): Promise<EnsureUserResponse> {
-    const input = ensureUserSchema.parse(request);
-    const user = await this._usersService.ensureUser(input);
+    try {
+      const input = ensureUserSchema.parse(request);
+      const user = await this._usersService.ensureUser(input);
 
-    return {
-      user: toProtoUser(user),
-    };
+      return {
+        user: toProtoUser(user),
+      };
+    } catch (error) {
+      return rethrowAsGrpc(error);
+    }
   }
 
   async getUser(request: GetUserRequest): Promise<GetUserResponse> {

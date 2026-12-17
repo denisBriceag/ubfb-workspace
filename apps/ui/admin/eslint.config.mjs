@@ -12,7 +12,7 @@ export default [
         'error',
         {
           type: 'attribute',
-          prefix: 'app',
+          prefix: 'ubfb-admin',
           style: 'camelCase',
         },
       ],
@@ -20,8 +20,25 @@ export default [
         'error',
         {
           type: 'element',
-          prefix: 'app',
+          prefix: 'ubfb-admin',
           style: 'kebab-case',
+        },
+      ],
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: '@ubfb-workspace/contracts/storefront-api',
+              message:
+                'Use @ubfb-workspace/contracts/admin-api: each side only talks to its own gateway API.',
+            },
+          ],
         },
       ],
     },

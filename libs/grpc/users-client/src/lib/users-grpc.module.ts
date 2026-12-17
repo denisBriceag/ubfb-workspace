@@ -2,8 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 
 import { ClientsModule, Transport } from '@nestjs/microservices';
-
-import { join } from 'node:path';
+import { grpcProtoPath } from '@ubfb-workspace/grpc-contracts';
 
 import { USERS_GRPC_CLIENT } from './users-grpc.const';
 import { UsersGrpcClient } from './users-grpc.client';
@@ -23,13 +22,7 @@ type UsersGrpcConfig = {
           transport: Transport.GRPC,
           options: {
             package: 'users',
-            protoPath: join(
-              process.cwd(),
-              'libs',
-              'contracts',
-              'proto',
-              'users.proto',
-            ),
+            protoPath: grpcProtoPath('users'),
             url: config.getOrThrow('USERS_GRPC_URL', {
               infer: true,
             }),

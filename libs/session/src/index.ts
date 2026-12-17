@@ -1,4 +1,12 @@
 export * from './lib/session.module';
-export * from './lib/session.store';
-export * from './lib/session-cookie.service';
-export type { SessionPrincipal, SessionRecord } from './lib/session.types';
+export * from './lib/services/session.store';
+export * from './lib/services/session-cookie.service';
+export * from './lib/services/current-session.service';
+export * from './lib/utils/parse-session-roles';
+export * from './lib/utils/oauth-state.util';
+export * from './lib/guards/session.guard';
+export * from './lib/guards/roles.guard';
+export * from './lib/decorators/public.decorator';
+export * from './lib/decorators/current-principal.decorator';
+export * from './lib/decorators/require-roles.decorator';
+export type { AuthenticatedRequest, AuthenticatedPrincipal, SessionPrincipal, SessionRecord } from './lib/models/session.types';

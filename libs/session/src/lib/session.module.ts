@@ -2,11 +2,14 @@ import { DynamicModule, Module } from '@nestjs/common';
 
 import { ConfigModule } from '@nestjs/config';
 
-import { RedisConnection } from './redis-connection.service';
-import { SessionCookieService } from './session-cookie.service';
-import { SessionStore } from './session.store';
+import { RedisConnection } from './services/redis-connection.service';
+import { SessionCookieService } from './services/session-cookie.service';
+import { SessionStore } from './services/session.store';
 
-import { SESSION_OPTIONS, type SessionOptions } from './session.types';
+import { SESSION_OPTIONS, type SessionOptions } from './models/session.types';
+import { CurrentSessionService } from './services/current-session.service';
+import { RolesGuard } from './guards/roles.guard';
+import { SessionAuthGuard } from './guards/session.guard';
 
 @Module({})
 export class SessionModule {
@@ -26,8 +29,17 @@ export class SessionModule {
         RedisConnection,
         SessionStore,
         SessionCookieService,
+        CurrentSessionService,
+        SessionAuthGuard,
+        RolesGuard,
       ],
-      exports: [SessionStore, SessionCookieService],
+      exports: [
+        SessionStore,
+        SessionCookieService,
+        CurrentSessionService,
+        SessionAuthGuard,
+        RolesGuard,
+      ],
     };
   }
 }

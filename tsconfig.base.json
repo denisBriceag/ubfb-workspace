@@ -15,15 +15,22 @@
     "skipDefaultLibCheck": true,
     "strict": false,
     "paths": {
+      "@ubfb-workspace/contracts/admin-api": [
+        "./libs/contracts/src/admin-api/index.ts"
+      ],
       "@ubfb-workspace/contracts/auth": ["./libs/contracts/src/auth/index.ts"],
       "@ubfb-workspace/contracts/orders": [
         "./libs/contracts/src/orders/index.ts"
       ],
-      "@ubfb-workspace/contracts/grpc/users": [
-        "./libs/contracts/src/generated/users.ts"
+      "@ubfb-workspace/contracts/storefront-api": [
+        "./libs/contracts/src/storefront-api/index.ts"
       ],
-      "@ubfb-workspace/contracts/grpc/auth": [
-        "./libs/contracts/src/generated/auth.ts"
+      "@ubfb-workspace/grpc-contracts": ["./libs/grpc/contracts/src/index.ts"],
+      "@ubfb-workspace/grpc-contracts/users": [
+        "./libs/grpc/contracts/src/generated/users.ts"
+      ],
+      "@ubfb-workspace/grpc-contracts/auth": [
+        "./libs/grpc/contracts/src/generated/auth.ts"
       ],
       "@ubfb-workspace/users-client": ["./libs/grpc/users-client/src/index.ts"],
       "@ubfb-workspace/session": ["./libs/session/src/index.ts"],

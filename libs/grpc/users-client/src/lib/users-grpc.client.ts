@@ -11,7 +11,7 @@ import {
   GetUserResponse,
   USERS_SERVICE_NAME,
   UsersServiceClient,
-} from '@ubfb-workspace/contracts/grpc/users';
+} from '@ubfb-workspace/grpc-contracts/users';
 
 @Injectable()
 export class UsersGrpcClient implements OnModuleInit {

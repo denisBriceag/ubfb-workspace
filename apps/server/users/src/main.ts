@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import { grpcProtoPath } from '@ubfb-workspace/grpc-contracts';
 
 import { UsersModule } from './app/users.module';
 import type { UsersEnv } from './env';
@@ -9,7 +10,6 @@ import {
   GrpcExceptionFilter,
 } from '@nestjs/microservices';
 import { Transport } from '@nestjs/microservices';
-import { join } from 'node:path';
 
 async function bootstrap() {
   const app = await NestFactory.createMicroservice<AsyncMicroserviceOptions>(
@@ -20,13 +20,7 @@ async function bootstrap() {
         transport: Transport.GRPC,
         options: {
           package: 'users',
-          protoPath: join(
-            process.cwd(),
-            'libs',
-            'contracts',
-            'proto',
-            'users.proto',
-          ),
+          protoPath: grpcProtoPath('users'),
           loader: {
             longs: Number,
           },

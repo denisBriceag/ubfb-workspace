@@ -7,6 +7,7 @@ import { authEnvSchema } from '../env';
 import { OAuthController } from './oauth/oauth.controller';
 import { OAuthService } from './oauth/oauth.service';
 import { OAuthStateStore } from './oauth/oauth-state.store';
+import { OidcProvider } from './oauth/oidic-provider.service';
 
 @Module({
   imports: [
@@ -19,6 +20,6 @@ import { OAuthStateStore } from './oauth/oauth-state.store';
     }),
   ],
   controllers: [OAuthController],
-  providers: [OAuthService, OAuthStateStore],
+  providers: [OAuthService, OAuthStateStore, OidcProvider],
 })
 export class AuthModule {}
