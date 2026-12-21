@@ -12,6 +12,8 @@ import {
   USERS_SERVICE_NAME,
   UsersServiceClient,
 } from '@ubfb-workspace/grpc-contracts/users';
+import { UsersServiceTokenProvider } from './users-service-token.provider';
+import { Metadata } from '@grpc/grpc-js';
 
 @Injectable()
 export class UsersGrpcClient implements OnModuleInit {
@@ -20,6 +22,7 @@ export class UsersGrpcClient implements OnModuleInit {
   constructor(
     @Inject(USERS_GRPC_CLIENT)
     private readonly _client: ClientGrpc,
+    private readonly _serviceTokens: UsersServiceTokenProvider,
   ) {}
 
   onModuleInit(): void {
@@ -27,25 +30,51 @@ export class UsersGrpcClient implements OnModuleInit {
       this._client.getService<UsersServiceClient>(USERS_SERVICE_NAME);
   }
 
-  getUser(id: string): Promise<GetUserResponse> {
-    return firstValueFrom(
-      this._usersService.getUser({ id }).pipe(timeout({ first: 5000 })),
-    );
-  }
+  async getUser(id: string): Promise<GetUserResponse> {
+    const metadata = await this._createMetadata();
 
-  getUserByIdentity(identityId: string): Promise<GetUserByIdentityResponse> {
     return firstValueFrom(
       this._usersService
-        .getUserByIdentity({ identityId })
+        .getUser({ id }, metadata)
         .pipe(timeout({ first: 5000 })),
     );
   }
 
-  ensureUser(identityId: string): Promise<EnsureUserResponse> {
+  async getUserByIdentity(
+    identityId: string,
+  ): Promise<GetUserByIdentityResponse> {
+    const metadata = await this._createMetadata();
+
     return firstValueFrom(
       this._usersService
-        .ensureUser({ identityId })
+        .getUserByIdentity({ identityId }, metadata)
         .pipe(timeout({ first: 5000 })),
     );
+  }
+
+  async ensureUser(
+    identityId: string,
+    userAccessToken: string,
+  ): Promise<EnsureUserResponse> {
+    const metadata = await this._createMetadata(userAccessToken);
+
+    return firstValueFrom(
+      this._usersService
+        .ensureUser({ identityId }, metadata)
+        .pipe(timeout({ first: 10_000 })),
+    );
+  }
+
+  private async _createMetadata(userAccessToken?: string): Promise<Metadata> {
+    const serviceAccessToken = await this._serviceTokens.getToken();
+    const metadata = new Metadata();
+
+    metadata.set('authorization', `Bearer ${serviceAccessToken}`);
+
+    if (userAccessToken) {
+      metadata.set('x-end-user-authorization', `Bearer ${userAccessToken}`);
+    }
+
+    return metadata;
   }
 }

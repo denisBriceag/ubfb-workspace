@@ -11,6 +11,10 @@ export const adminGatewayEnvSchema = z.object({
   USERS_GRPC_URL: z.string().min(1),
   FE_ADMIN_URL: z.url(),
   CORS_METHODS: z.string(),
+  KEYCLOAK_BASE_URL: z.url(),
+  KEYCLOAK_REALM: z.string().min(1),
+  S2S_CLIENT_ID: z.string().min(1),
+  S2S_CLIENT_SECRET: z.string().min(1),
 });
 
 export type AdminGatewayEnv = z.infer<typeof adminGatewayEnvSchema>;

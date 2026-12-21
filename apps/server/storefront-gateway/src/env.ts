@@ -11,6 +11,10 @@ export const storefrontGatewayEnvSchema = z.object({
   USERS_GRPC_URL: z.string().min(1),
   FE_STOREFRONT_URL: z.string(),
   CORS_METHODS: z.string(),
+  KEYCLOAK_BASE_URL: z.url(),
+  KEYCLOAK_REALM: z.string().min(1),
+  S2S_CLIENT_ID: z.string().min(1),
+  S2S_CLIENT_SECRET: z.string().min(1),
 });
 
 export type StorefrontGatewayEnv = z.infer<typeof storefrontGatewayEnvSchema>;

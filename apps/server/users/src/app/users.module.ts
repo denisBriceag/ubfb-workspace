@@ -2,14 +2,18 @@ import { join } from 'node:path';
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
+import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { usersEnvSchema } from '../env';
 import { UsersController } from './user/users.controller';
 import { UsersService } from './user/users.service';
 import { UserRepository } from './user/user.repository';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { UserEntity } from './user/user.entity';
 import { DatabaseModule } from '../database/database.module';
+import { GrpcTokenVerifier } from './auth/grpc-token-verifier.service';
+import { GrpcCallerGuard } from './auth/guards/grpc-caller.guard';
+import { EnsureSelfGuard } from './auth/guards/ensure-self.guard';
 
 @Module({
   imports: [
@@ -24,6 +28,15 @@ import { DatabaseModule } from '../database/database.module';
     TypeOrmModule.forFeature([UserEntity]),
   ],
   controllers: [UsersController],
-  providers: [UsersService, UserRepository],
+  providers: [
+    UsersService,
+    UserRepository,
+    GrpcTokenVerifier,
+    EnsureSelfGuard,
+    {
+      provide: APP_GUARD,
+      useClass: GrpcCallerGuard,
+    },
+  ],
 })
 export class UsersModule {}

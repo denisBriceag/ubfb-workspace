@@ -1,4 +1,4 @@
-import { Controller } from '@nestjs/common';
+import { Controller, UseGuards } from '@nestjs/common';
 
 import {
   EnsureUserRequest,
@@ -19,12 +19,14 @@ import {
   getUserSchema,
 } from './schemas/get-user.schema';
 import { rethrowAsGrpc } from './errors/user.grpc-errors';
+import { EnsureSelfGuard } from '../auth/guards/ensure-self.guard';
 
 @Controller()
 @UsersServiceControllerMethods()
 export class UsersController implements UsersServiceController {
   constructor(private readonly _usersService: UsersService) {}
 
+  @UseGuards(EnsureSelfGuard)
   async ensureUser(request: EnsureUserRequest): Promise<EnsureUserResponse> {
     try {
       const input = ensureUserSchema.parse(request);

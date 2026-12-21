@@ -6,6 +6,7 @@ import { grpcProtoPath } from '@ubfb-workspace/grpc-contracts';
 
 import { USERS_GRPC_CLIENT } from './users-grpc.const';
 import { UsersGrpcClient } from './users-grpc.client';
+import { UsersServiceTokenProvider } from './users-service-token.provider';
 
 type UsersGrpcConfig = {
   USERS_GRPC_URL: string;
@@ -34,9 +35,7 @@ type UsersGrpcConfig = {
       },
     ]),
   ],
-
-  providers: [UsersGrpcClient],
-
+  providers: [UsersGrpcClient, UsersServiceTokenProvider],
   exports: [UsersGrpcClient],
 })
 export class UsersGrpcModule {}

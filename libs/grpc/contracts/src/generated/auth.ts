@@ -5,6 +5,7 @@
 // source: auth.proto
 
 /* eslint-disable */
+import type { Metadata } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 
@@ -72,20 +73,28 @@ export interface RefreshTokensResponse {
 export const AUTH_PACKAGE_NAME = "auth";
 
 export interface AuthServiceClient {
-  startAuthentication(request: StartAuthenticationRequest): Observable<StartAuthenticationResponse>;
+  startAuthentication(
+    request: StartAuthenticationRequest,
+    metadata?: Metadata,
+  ): Observable<StartAuthenticationResponse>;
 
-  completeAuthentication(request: CompleteAuthenticationRequest): Observable<CompleteAuthenticationResponse>;
+  completeAuthentication(
+    request: CompleteAuthenticationRequest,
+    metadata?: Metadata,
+  ): Observable<CompleteAuthenticationResponse>;
 
-  refreshTokens(request: RefreshTokensRequest): Observable<RefreshTokensResponse>;
+  refreshTokens(request: RefreshTokensRequest, metadata?: Metadata): Observable<RefreshTokensResponse>;
 }
 
 export interface AuthServiceController {
   startAuthentication(
     request: StartAuthenticationRequest,
+    metadata?: Metadata,
   ): Promise<StartAuthenticationResponse> | Observable<StartAuthenticationResponse> | StartAuthenticationResponse;
 
   completeAuthentication(
     request: CompleteAuthenticationRequest,
+    metadata?: Metadata,
   ):
     | Promise<CompleteAuthenticationResponse>
     | Observable<CompleteAuthenticationResponse>
@@ -93,6 +102,7 @@ export interface AuthServiceController {
 
   refreshTokens(
     request: RefreshTokensRequest,
+    metadata?: Metadata,
   ): Promise<RefreshTokensResponse> | Observable<RefreshTokensResponse> | RefreshTokensResponse;
 }
 

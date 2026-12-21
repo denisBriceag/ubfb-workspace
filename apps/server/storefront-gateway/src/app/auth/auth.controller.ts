@@ -205,6 +205,7 @@ export class StorefrontAuthController {
     try {
       const result = await this._usersGrpcClient.ensureUser(
         authentication.identityId,
+        authentication.accessToken,
       );
 
       if (!result.user?.id) {

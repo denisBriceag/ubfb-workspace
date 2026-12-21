@@ -21,7 +21,6 @@ async function bootstrap() {
         options: {
           package: 'auth',
           protoPath: grpcProtoPath('auth'),
-
           url: `${config.getOrThrow('AUTH_GRPC_HOST', {
             infer: true,
           })}:${config.getOrThrow('AUTH_GRPC_PORT', {

@@ -5,6 +5,7 @@
 // source: users.proto
 
 /* eslint-disable */
+import type { Metadata } from "@grpc/grpc-js";
 import { GrpcMethod, GrpcStreamMethod } from "@nestjs/microservices";
 import { Observable } from "rxjs";
 import { Timestamp } from "./google/protobuf/timestamp";
@@ -51,22 +52,27 @@ export interface User {
 export const USERS_PACKAGE_NAME = "users";
 
 export interface UsersServiceClient {
-  ensureUser(request: EnsureUserRequest): Observable<EnsureUserResponse>;
+  ensureUser(request: EnsureUserRequest, metadata?: Metadata): Observable<EnsureUserResponse>;
 
-  getUser(request: GetUserRequest): Observable<GetUserResponse>;
+  getUser(request: GetUserRequest, metadata?: Metadata): Observable<GetUserResponse>;
 
-  getUserByIdentity(request: GetUserByIdentityRequest): Observable<GetUserByIdentityResponse>;
+  getUserByIdentity(request: GetUserByIdentityRequest, metadata?: Metadata): Observable<GetUserByIdentityResponse>;
 }
 
 export interface UsersServiceController {
   ensureUser(
     request: EnsureUserRequest,
+    metadata?: Metadata,
   ): Promise<EnsureUserResponse> | Observable<EnsureUserResponse> | EnsureUserResponse;
 
-  getUser(request: GetUserRequest): Promise<GetUserResponse> | Observable<GetUserResponse> | GetUserResponse;
+  getUser(
+    request: GetUserRequest,
+    metadata?: Metadata,
+  ): Promise<GetUserResponse> | Observable<GetUserResponse> | GetUserResponse;
 
   getUserByIdentity(
     request: GetUserByIdentityRequest,
+    metadata?: Metadata,
   ): Promise<GetUserByIdentityResponse> | Observable<GetUserByIdentityResponse> | GetUserByIdentityResponse;
 }
 
