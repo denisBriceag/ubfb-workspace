@@ -5,7 +5,7 @@ import type { Response } from 'express';
 
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { CurrentSessionService } from '../services/current-session.service';
-import { AuthenticatedRequest } from '../models/session.types';
+import { AuthenticatedRequest } from '../models/session.models';
 
 @Injectable()
 export class SessionAuthGuard implements CanActivate {

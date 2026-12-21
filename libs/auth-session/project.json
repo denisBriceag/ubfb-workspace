@@ -1,0 +1,9 @@
+{
+  "name": "auth-session",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/auth-session/src",
+  "projectType": "library",
+  "tags": ["scope:server"],
+  "// targets": "to see all targets run: nx show project auth-session --web",
+  "targets": {}
+}

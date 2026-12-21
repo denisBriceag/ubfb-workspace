@@ -1,6 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-
 import type { ClientGrpc } from '@nestjs/microservices';
+
+import { firstValueFrom, timeout } from 'rxjs';
 
 import {
   AUTH_SERVICE_NAME,
@@ -10,9 +11,9 @@ import {
   StartAuthenticationResponse,
   CompleteAuthenticationResponse,
   CompleteAuthenticationRequest,
+  RefreshTokensResponse,
+  RefreshTokensRequest,
 } from '@ubfb-workspace/grpc-contracts/auth';
-
-import { firstValueFrom, timeout } from 'rxjs';
 
 import { AUTH_GRPC_CLIENT } from './auth-grpc.const';
 
@@ -50,6 +51,14 @@ export class AuthGrpcClient implements OnModuleInit {
       this._authService
         .completeAuthentication(request)
         .pipe(timeout({ first: 20_000 })),
+    );
+  }
+
+  async refreshTokens(
+    request: RefreshTokensRequest,
+  ): Promise<RefreshTokensResponse> {
+    return firstValueFrom(
+      this._authService.refreshTokens(request).pipe(timeout({ first: 16_000 })),
     );
   }
 }

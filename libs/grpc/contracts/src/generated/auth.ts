@@ -54,12 +54,29 @@ export interface CompleteAuthenticationResponse {
   refreshExpiresIn: number;
 }
 
+export interface RefreshTokensRequest {
+  application: AuthenticationApplication;
+  refreshToken: string;
+  expectedIdentityId: string;
+  originalIdToken: string;
+}
+
+export interface RefreshTokensResponse {
+  accessToken: string;
+  refreshToken: string;
+  accessExpiresIn: number;
+  refreshExpiresIn: number;
+  roles: string[];
+}
+
 export const AUTH_PACKAGE_NAME = "auth";
 
 export interface AuthServiceClient {
   startAuthentication(request: StartAuthenticationRequest): Observable<StartAuthenticationResponse>;
 
   completeAuthentication(request: CompleteAuthenticationRequest): Observable<CompleteAuthenticationResponse>;
+
+  refreshTokens(request: RefreshTokensRequest): Observable<RefreshTokensResponse>;
 }
 
 export interface AuthServiceController {
@@ -73,11 +90,15 @@ export interface AuthServiceController {
     | Promise<CompleteAuthenticationResponse>
     | Observable<CompleteAuthenticationResponse>
     | CompleteAuthenticationResponse;
+
+  refreshTokens(
+    request: RefreshTokensRequest,
+  ): Promise<RefreshTokensResponse> | Observable<RefreshTokensResponse> | RefreshTokensResponse;
 }
 
 export function AuthServiceControllerMethods() {
   return function (constructor: Function) {
-    const grpcMethods: string[] = ["startAuthentication", "completeAuthentication"];
+    const grpcMethods: string[] = ["startAuthentication", "completeAuthentication", "refreshTokens"];
     for (const method of grpcMethods) {
       const descriptor: any = Reflect.getOwnPropertyDescriptor(constructor.prototype, method);
       GrpcMethod("AuthService", method)(constructor.prototype[method], method, descriptor);

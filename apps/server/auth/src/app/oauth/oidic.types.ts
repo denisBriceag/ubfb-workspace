@@ -10,10 +10,10 @@ export interface VerifiedAuthentication {
   refreshExpiresIn: number;
 }
 
-export class OidcExchangeError extends Error {}
-
-export class OidcVerificationError extends Error {}
-
-export class OidcExchangeRejectedError extends OidcExchangeError {}
-
-export class OidcProviderUnavailableError extends OidcExchangeError {}
+export interface RefreshedAuthentication {
+  accessToken: string;
+  refreshToken: string;
+  accessExpiresIn: number;
+  refreshExpiresIn: number;
+  roles: string[];
+}

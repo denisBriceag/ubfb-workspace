@@ -9,4 +9,4 @@ export * from './lib/guards/roles.guard';
 export * from './lib/decorators/public.decorator';
 export * from './lib/decorators/current-principal.decorator';
 export * from './lib/decorators/require-roles.decorator';
-export type { AuthenticatedRequest, AuthenticatedPrincipal, SessionPrincipal, SessionRecord } from './lib/models/session.types';
+export type { AuthenticatedRequest, AuthenticatedPrincipal, SessionPrincipal, SessionRecord } from './lib/models/session.models';

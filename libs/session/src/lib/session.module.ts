@@ -6,7 +6,7 @@ import { RedisConnection } from './services/redis-connection.service';
 import { SessionCookieService } from './services/session-cookie.service';
 import { SessionStore } from './services/session.store';
 
-import { SESSION_OPTIONS, type SessionOptions } from './models/session.types';
+import { SESSION_OPTIONS, type SessionOptions } from './models/session.models';
 import { CurrentSessionService } from './services/current-session.service';
 import { RolesGuard } from './guards/roles.guard';
 import { SessionAuthGuard } from './guards/session.guard';

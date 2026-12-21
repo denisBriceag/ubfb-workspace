@@ -212,7 +212,7 @@ export class AdminAuthController {
       throw new UnauthorizedException('No usable refresh token lifetime');
     }
 
-    const ttlSeconds = Math.min(8 * 60 * 60, authentication.refreshExpiresIn);
+    const ttlSeconds = 8 * 60 * 60;
     const roles = parseSessionRoles(authentication.roles);
     const now = Date.now();
 
@@ -227,7 +227,7 @@ export class AdminAuthController {
         accessExpiresAt: now + authentication.accessExpiresIn * 1000,
         refreshExpiresAt: now + authentication.refreshExpiresIn * 1000,
       },
-      ttlSeconds,
+      authentication.refreshExpiresIn,
     );
 
     this._sessionCookie.set(response, sessionId, ttlSeconds);

@@ -10,7 +10,7 @@ import { Reflector } from '@nestjs/core';
 import type { Role } from '@ubfb-workspace/contracts/auth';
 
 import { REQUIRED_ROLES_KEY } from '../decorators/require-roles.decorator';
-import { AuthenticatedRequest } from '../models/session.types';
+import { AuthenticatedRequest } from '../models/session.models';
 
 @Injectable()
 export class RolesGuard implements CanActivate {

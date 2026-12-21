@@ -9,6 +9,9 @@ service AuthService {
 
   rpc CompleteAuthentication(CompleteAuthenticationRequest)
     returns (CompleteAuthenticationResponse);
+
+  rpc RefreshTokens(RefreshTokensRequest)
+    returns (RefreshTokensResponse);
 }
 
 enum AuthenticationApplication {
@@ -42,17 +45,28 @@ message CompleteAuthenticationRequest {
 
 message CompleteAuthenticationResponse {
   string identity_id = 1;
-
   string email = 2;
   bool email_verified = 3;
-
   repeated string roles = 4;
-
   string access_token = 5;
   string refresh_token = 6;
   string id_token = 7;
-
   int32 access_expires_in = 8;
   int32 refresh_expires_in = 9;
+}
+
+message RefreshTokensRequest {
+  AuthenticationApplication application = 1;
+  string refresh_token = 2;
+  string expected_identity_id = 3;
+  string original_id_token = 4;
+}
+
+message RefreshTokensResponse {
+  string access_token = 1;
+  string refresh_token = 2;
+  int32 access_expires_in = 3;
+  int32 refresh_expires_in = 4;
+  repeated string roles = 5;
 }
 

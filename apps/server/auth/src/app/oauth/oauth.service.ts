@@ -17,7 +17,7 @@ import {
   OAuthAccessDeniedError,
   OAuthStateInvalidError,
 } from './oauth.errors';
-import { VerifiedAuthentication } from './oidc.types';
+import { RefreshedAuthentication, VerifiedAuthentication } from './oidic.types';
 import { Role, STAFF_ROLES } from '@ubfb-workspace/contracts/auth';
 
 @Injectable()
@@ -164,5 +164,24 @@ export class OAuthService {
       default:
         throw new OAuthAccessDeniedError();
     }
+  }
+
+  /**
+   * @description
+   * 1. Ask Keycloak to refresh tokens.
+   * 2. Verify current application access.
+   * 3. Return the verified result.
+   * */
+  async refreshTokens(input: {
+    application: OAuthApplication;
+    refreshToken: string;
+    expectedIdentityId: string;
+    originalIdToken: string;
+  }): Promise<RefreshedAuthentication> {
+    const refreshed = await this._oidcProvider.refreshTokens(input);
+
+    this._assertApplicationAccess(input.application, refreshed.roles);
+
+    return refreshed;
   }
 }

@@ -9,7 +9,7 @@ import { ZodError } from 'zod';
 
 import { SessionStore } from './session.store';
 import { SessionCookieService } from './session-cookie.service';
-import { AuthenticatedPrincipal } from '../models/session.types';
+import { AuthenticatedPrincipal } from '../models/session.models';
 
 @Injectable()
 export class CurrentSessionService {
@@ -77,6 +77,7 @@ export class CurrentSessionService {
       userId: session.userId,
       identityId: session.identityId,
       roles: session.roles,
+      accessExpiresAt: session.accessExpiresAt,
     };
   }
 }

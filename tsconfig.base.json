@@ -34,7 +34,8 @@
       ],
       "@ubfb-workspace/users-client": ["./libs/grpc/users-client/src/index.ts"],
       "@ubfb-workspace/session": ["./libs/session/src/index.ts"],
-      "@ubfb-workspace/auth-client": ["./libs/grpc/auth-client/src/index.ts"]
+      "@ubfb-workspace/auth-client": ["./libs/grpc/auth-client/src/index.ts"],
+      "@ubfb-workspace/auth-session": ["./libs/auth-session/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

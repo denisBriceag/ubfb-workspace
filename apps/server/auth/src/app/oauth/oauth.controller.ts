@@ -15,6 +15,8 @@ import {
   StartAuthenticationResponse,
   CompleteAuthenticationRequest,
   CompleteAuthenticationResponse,
+  RefreshTokensRequest,
+  RefreshTokensResponse,
 } from '@ubfb-workspace/grpc-contracts/auth';
 
 import { errors as joseErrors } from 'jose';
@@ -23,15 +25,27 @@ import { status } from '@grpc/grpc-js';
 import { OAuthService } from './oauth.service';
 import { OAuthApplication } from './oauth.types';
 import {
+  InvalidRefreshResponseError,
   OidcExchangeRejectedError,
   OidcProviderUnavailableError,
   OidcVerificationError,
-} from './oidc.types';
+  RefreshTokenRejectedError,
+} from './oidic.errors';
 import {
   InvalidOAuthCallbackError,
   OAuthAccessDeniedError,
   OAuthStateInvalidError,
 } from './oauth.errors';
+
+const JWKS_UNAVAILABLE_CODES = new Set([
+  'ERR_JWKS_TIMEOUT',
+  'ERR_JWKS_INVALID',
+  'ERR_JOSE_GENERIC',
+]);
+
+const isJwksUnavailable = (error: unknown): boolean =>
+  error instanceof joseErrors.JOSEError &&
+  JWKS_UNAVAILABLE_CODES.has(error.code);
 
 @Controller()
 @AuthServiceControllerMethods()
@@ -144,7 +158,10 @@ export class OAuthController implements AuthServiceController {
         });
       }
 
-      if (error instanceof OidcProviderUnavailableError) {
+      if (
+        error instanceof OidcProviderUnavailableError ||
+        isJwksUnavailable(error)
+      ) {
         throw new RpcException({
           code: status.UNAVAILABLE,
           message: 'Identity provider unavailable',
@@ -164,6 +181,76 @@ export class OAuthController implements AuthServiceController {
       throw new RpcException({
         code: status.INTERNAL,
         message: 'Authentication could not be completed',
+      });
+    }
+  }
+
+  async refreshTokens(
+    request: RefreshTokensRequest,
+  ): Promise<RefreshTokensResponse> {
+    const application = this._resolveApplication(request.application);
+
+    if (
+      !application ||
+      !request.refreshToken ||
+      request.refreshToken.length > 16_384 ||
+      !request.expectedIdentityId ||
+      request.expectedIdentityId.length > 255 ||
+      !request.originalIdToken ||
+      request.originalIdToken.length > 16_384
+    ) {
+      throw new RpcException({
+        code: status.INVALID_ARGUMENT,
+        message: 'Invalid refresh request',
+      });
+    }
+
+    try {
+      return await this._oauthService.refreshTokens({
+        application,
+        refreshToken: request.refreshToken,
+        expectedIdentityId: request.expectedIdentityId,
+        originalIdToken: request.originalIdToken,
+      });
+    } catch (error) {
+      if (error instanceof RefreshTokenRejectedError) {
+        throw new RpcException({
+          code: status.UNAUTHENTICATED,
+          message: 'Refresh token rejected',
+        });
+      }
+
+      if (error instanceof OAuthAccessDeniedError) {
+        throw new RpcException({
+          code: status.PERMISSION_DENIED,
+          message: 'Application access denied',
+        });
+      }
+
+      if (
+        error instanceof OidcProviderUnavailableError ||
+        error instanceof InvalidRefreshResponseError ||
+        isJwksUnavailable(error)
+      ) {
+        throw new RpcException({
+          code: status.UNAVAILABLE,
+          message: 'Identity provider unavailable',
+        });
+      }
+
+      if (
+        error instanceof OidcVerificationError ||
+        error instanceof joseErrors.JOSEError
+      ) {
+        throw new RpcException({
+          code: status.UNAUTHENTICATED,
+          message: 'Refreshed token verification failed',
+        });
+      }
+
+      throw new RpcException({
+        code: status.INTERNAL,
+        message: 'Token refresh failed',
       });
     }
   }

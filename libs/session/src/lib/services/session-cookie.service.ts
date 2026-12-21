@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Request, Response } from 'express';
 
-import { SESSION_OPTIONS, type SessionOptions } from '../models/session.types';
+import { SESSION_OPTIONS, type SessionOptions } from '../models/session.models';
 
 type AppEnv = {
   NODE_ENV: 'development' | 'test' | 'production';

@@ -15,6 +15,7 @@ export interface AuthenticatedPrincipal {
   userId: string;
   identityId: string;
   roles: readonly Role[];
+  accessExpiresAt: number;
 }
 
 export type AuthenticatedRequest = Request & {
@@ -38,6 +39,17 @@ export const sessionRecordSchema = sessionPrincipalSchema.extend({
   createdAt: z.iso.datetime()
 });
 
+export const sessionRefreshPatchSchema = sessionPrincipalSchema.pick({
+  accessToken: true,
+  refreshToken: true,
+  accessExpiresAt: true,
+  refreshExpiresAt: true,
+  roles: true,
+});
+
 export type SessionPrincipal = z.infer<typeof sessionPrincipalSchema>;
 
 export type SessionRecord = z.infer<typeof sessionRecordSchema>;
+
+export type SessionRefreshPatch = z.infer<typeof sessionRefreshPatchSchema>;
+

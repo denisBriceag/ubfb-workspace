@@ -7,6 +7,8 @@ import { APP_GUARD } from '@nestjs/core';
 import { UsersGrpcModule } from '@ubfb-workspace/users-client';
 import { AuthGrpcModule } from '@ubfb-workspace/auth-client';
 import { SessionAuthGuard, SessionModule } from '@ubfb-workspace/session';
+import { AUTH_REFRESH_APPLICATION, AuthenticatedSessionService, FreshAccessTokenGuard } from '@ubfb-workspace/auth-session';
+import { AuthenticationApplication } from '@ubfb-workspace/grpc-contracts/auth';
 
 import { adminGatewayEnvSchema } from '../env';
 import { UsersController } from './users/users.controller';
@@ -39,13 +41,24 @@ import { AdminStaffGuard } from './auth/guards/admin-staff.guard';
   ],
   providers: [
     {
+      provide: AUTH_REFRESH_APPLICATION,
+      useValue:
+      AuthenticationApplication
+        .AUTHENTICATION_APPLICATION_ADMIN,
+    },
+    {
       provide: APP_GUARD,
       useClass: SessionAuthGuard,
     },
     {
       provide: APP_GUARD,
+      useClass: FreshAccessTokenGuard,
+    },
+    {
+      provide: APP_GUARD,
       useClass: AdminStaffGuard,
     },
+    AuthenticatedSessionService,
   ],
   controllers: [HealthController, UsersController, AdminAuthController],
 })

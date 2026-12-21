@@ -35,6 +35,7 @@ import {
   SessionStore,
 } from '@ubfb-workspace/session';
 import { Role } from '@ubfb-workspace/contracts/auth';
+import { FreshAccessTokenGuard } from '@ubfb-workspace/auth-session';
 
 
 type GatewayEnv = {
@@ -54,7 +55,7 @@ export class StorefrontAuthController {
   ) {}
 
   @Get('me')
-  @UseGuards(SessionAuthGuard, RolesGuard)
+  @UseGuards(SessionAuthGuard, FreshAccessTokenGuard, RolesGuard)
   @RequireRoles(Role.CUSTOMER)
   @Header('Cache-Control', 'private, no-store')
   me(
@@ -226,10 +227,7 @@ export class StorefrontAuthController {
       throw new UnauthorizedException('No usable refresh token lifetime');
     }
 
-    const ttlSeconds = Math.min(
-      7 * 24 * 60 * 60,
-      authentication.refreshExpiresIn,
-    );
+    const ttlSeconds = 7 * 24 * 60 * 60;
     const now = Date.now();
     const roles = parseSessionRoles(authentication.roles);
 
@@ -244,7 +242,7 @@ export class StorefrontAuthController {
         accessExpiresAt: now + authentication.accessExpiresIn * 1000,
         refreshExpiresAt: now + authentication.refreshExpiresIn * 1000,
       },
-      ttlSeconds,
+      authentication.refreshExpiresIn,
     );
 
     this._sessionCookie.set(response, sessionId, ttlSeconds);

@@ -7,7 +7,7 @@ import {
 import type {
   AuthenticatedPrincipal,
   AuthenticatedRequest,
-} from '../models/session.types';
+} from '../models/session.models';
 
 export const CurrentPrincipal = createParamDecorator(
   (_data: unknown, context: ExecutionContext): AuthenticatedPrincipal => {

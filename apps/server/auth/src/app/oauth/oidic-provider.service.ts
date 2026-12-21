@@ -1,18 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { createRemoteJWKSet, decodeJwt, jwtVerify } from 'jose';
 import { z } from 'zod';
 
 import type { OAuthApplication } from './oauth.types';
 
+import type {
+  RefreshedAuthentication,
+  VerifiedAuthentication,
+} from './oidic.types';
 import {
-  type VerifiedAuthentication,
   OidcExchangeError,
   OidcVerificationError,
   OidcProviderUnavailableError,
   OidcExchangeRejectedError,
-} from './oidc.types';
+  RefreshTokenRejectedError,
+  InvalidRefreshResponseError,
+} from './oidic.errors';
 import { AuthEnv } from '../../env';
 
 const tokenResponseSchema = z.object({
@@ -22,6 +27,16 @@ const tokenResponseSchema = z.object({
   token_type: z.string(),
   expires_in: z.number().int().positive(),
   refresh_expires_in: z.number().int().nonnegative(),
+});
+
+
+const refreshResponseSchema = z.object({
+  access_token: z.string().min(1),
+  refresh_token: z.string().min(1),
+  id_token: z.string().min(1).optional(),
+  token_type: z.string(),
+  expires_in: z.number().int().positive(),
+  refresh_expires_in: z.number().int().positive(),
 });
 
 const accessClaimsSchema = z.object({
@@ -116,6 +131,94 @@ export class OidcProvider {
     return this._getClient(application).redirectUri;
   }
 
+  /**
+   * @description
+   * 1. Prepare OAuth refresh grant.
+   * 2. Distinguish invalid_grant from provider failures.
+   * 3. Validate the Keycloak response shape.
+   * 4. Verify the NEW access token with jose.
+   * 5. Validate refreshed ID Token, if Keycloak sent one.
+   * 6. Return only the fields needed to update the session.
+   * */
+  async refreshTokens(input: {
+    application: OAuthApplication;
+    refreshToken: string;
+    expectedIdentityId: string;
+    originalIdToken: string;
+  }): Promise<RefreshedAuthentication> {
+    const client = this._getClient(input.application);
+
+    const body = new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: input.refreshToken,
+    });
+
+    const response = await this._requestToken(client, body);
+
+    if (!response.ok) {
+      if (response.status === 400) {
+        const raw: unknown = await response.json().catch(() => null);
+
+        const errorResponse = z
+          .object({
+            error: z.string(),
+          })
+          .safeParse(raw);
+
+        if (
+          errorResponse.success &&
+          errorResponse.data.error === 'invalid_grant'
+        ) {
+          throw new RefreshTokenRejectedError();
+        }
+      }
+
+      throw new OidcProviderUnavailableError();
+    }
+
+    const raw: unknown = await response.json().catch(() => null);
+
+    const parsed = refreshResponseSchema.safeParse(raw);
+
+    if (!parsed.success) {
+      throw new InvalidRefreshResponseError();
+    }
+
+    const tokens = parsed.data;
+
+    if (tokens.token_type.toLowerCase() !== 'bearer') {
+      throw new InvalidRefreshResponseError();
+    }
+
+    const access = await this._verifyAccessToken(
+      tokens.access_token,
+      client.id,
+    );
+
+    if (access.identityId !== input.expectedIdentityId) {
+      throw new OidcVerificationError(
+        'Refreshed token belongs to another identity',
+      );
+    }
+
+    if (tokens.id_token) {
+      await this._verifyRefreshedIdToken({
+        token: tokens.id_token,
+        originalIdToken: input.originalIdToken,
+        expectedIdentityId: input.expectedIdentityId,
+        clientId: client.id,
+      });
+    }
+
+    return {
+      accessToken: tokens.access_token,
+      refreshToken: tokens.refresh_token,
+      accessExpiresIn: tokens.expires_in,
+      refreshExpiresIn: tokens.refresh_expires_in,
+      roles: access.roles,
+    };
+  }
+
   async exchangeCode(
     input: ExchangeCodeInput,
   ): Promise<VerifiedAuthentication> {
@@ -132,26 +235,7 @@ export class OidcProvider {
       code_verifier: input.codeVerifier,
     });
 
-    const credentials = Buffer.from(
-      `${encodeURIComponent(client.id)}:${encodeURIComponent(client.secret)}`,
-    ).toString('base64');
-
-    let response: Response;
-
-    try {
-      response = await fetch(`${this._issuer}/protocol/openid-connect/token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-          Authorization: `Basic ${credentials}`,
-          Accept: 'application/json',
-        },
-        body,
-        signal: AbortSignal.timeout(10_000),
-      });
-    } catch {
-      throw new OidcProviderUnavailableError();
-    }
+    const response = await this._requestToken(client, body);
 
     if (response.status === 400 || response.status === 401) {
       throw new OidcExchangeRejectedError();
@@ -199,6 +283,30 @@ export class OidcProvider {
       accessExpiresIn: tokens.expires_in,
       refreshExpiresIn: tokens.refresh_expires_in,
     };
+  }
+
+  private async _requestToken(
+    client: OidcClient,
+    body: URLSearchParams,
+  ): Promise<Response> {
+    const credentials = Buffer.from(
+      `${encodeURIComponent(client.id)}:${encodeURIComponent(client.secret)}`,
+    ).toString('base64');
+
+    try {
+      return await fetch(`${this._issuer}/protocol/openid-connect/token`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          Authorization: `Basic ${credentials}`,
+          Accept: 'application/json',
+        },
+        body,
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      throw new OidcProviderUnavailableError();
+    }
   }
 
   private async _verifyIdToken(
@@ -271,5 +379,52 @@ export class OidcProvider {
       identityId: payload.sub,
       roles: parsed.data.resource_access?.[audience]?.roles ?? [],
     };
+  }
+
+  private async _verifyRefreshedIdToken(input: {
+    token: string;
+    originalIdToken: string;
+    expectedIdentityId: string;
+    clientId: string;
+  }): Promise<void> {
+    const original = decodeJwt(input.originalIdToken);
+
+    if (
+      original.sub !== input.expectedIdentityId ||
+      typeof original.nonce !== 'string'
+    ) {
+      throw new OidcVerificationError('Invalid original identity context');
+    }
+
+    const { payload } = await jwtVerify(input.token, this._jwks, {
+      issuer: this._issuer,
+      audience: input.clientId,
+      algorithms: ['RS256'],
+      requiredClaims: ['sub', 'iat', 'exp'],
+    });
+
+    const audiences = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+
+    if (
+      payload.sub !== input.expectedIdentityId ||
+      audiences.some((aud) => aud !== input.clientId)
+    ) {
+      throw new OidcVerificationError('Refreshed ID token identity mismatch');
+    }
+
+    if (payload.azp !== original.azp) {
+      throw new OidcVerificationError('Refreshed ID token client mismatch');
+    }
+
+    if (payload.nonce !== undefined && payload.nonce !== original.nonce) {
+      throw new OidcVerificationError('Refreshed ID token nonce mismatch');
+    }
+
+    if (
+      payload.auth_time !== undefined &&
+      payload.auth_time !== original.auth_time
+    ) {
+      throw new OidcVerificationError('Refreshed ID token auth_time mismatch');
+    }
   }
 }
