@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-
 import { ClientsModule, Transport } from '@nestjs/microservices';
+
 import { grpcProtoPath } from '@ubfb-workspace/grpc-contracts';
+import { ServiceIdentityModule } from '@ubfb-workspace/service-identity';
 
 import { AuthGrpcClient } from './auth-grpc.client';
 import { AUTH_GRPC_CLIENT } from './auth-grpc.const';
@@ -26,6 +27,7 @@ import { AUTH_GRPC_CLIENT } from './auth-grpc.const';
         }),
       },
     ]),
+    ServiceIdentityModule,
   ],
   providers: [AuthGrpcClient],
   exports: [AuthGrpcClient],

@@ -176,7 +176,10 @@ export class AdminAuthController {
         throw new UnauthorizedException('Authentication failed');
       }
 
-      if (grpcCode === status.UNAVAILABLE) {
+      if (
+        grpcCode === status.UNAVAILABLE ||
+        grpcCode === status.DEADLINE_EXCEEDED
+      ) {
         throw new ServiceUnavailableException(
           'Authentication service unavailable',
         );

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import { createRemoteJWKSet, decodeJwt, jwtVerify } from 'jose';
+import { decodeJwt, jwtVerify } from 'jose';
 import { z } from 'zod';
 
 import type { OAuthApplication } from './oauth.types';
@@ -19,6 +19,7 @@ import {
   InvalidRefreshResponseError,
 } from './oidic.errors';
 import { AuthEnv } from '../../env';
+import { KeycloakJwks } from '../keycloak-jwks.service';
 
 const tokenResponseSchema = z.object({
   access_token: z.string().min(1),
@@ -66,26 +67,10 @@ interface ExchangeCodeInput {
 
 @Injectable()
 export class OidcProvider {
-  private readonly _issuer: string;
-  private readonly _jwks: ReturnType<typeof createRemoteJWKSet>;
-
-  constructor(private readonly _config: ConfigService<AuthEnv, true>) {
-    const baseUrl = this._config
-      .getOrThrow<string>('KEYCLOAK_BASE_URL', { infer: true })
-      .replace(/\/+$/, '');
-    const realm = this._config.getOrThrow<string>('KEYCLOAK_REALM', {
-      infer: true,
-    });
-
-    this._issuer = `${baseUrl}/realms/${encodeURIComponent(realm)}`;
-
-    this._jwks = createRemoteJWKSet(
-      new URL(`${this._issuer}/protocol/openid-connect/certs`),
-      {
-        timeoutDuration: 5_000,
-      },
-    );
-  }
+  constructor(
+    private readonly _config: ConfigService<AuthEnv, true>,
+    private readonly _jwks: KeycloakJwks,
+  ) {}
 
   private _getClient(application: OAuthApplication): OidcClient {
     switch (application) {
@@ -156,21 +141,8 @@ export class OidcProvider {
     const response = await this._requestToken(client, body);
 
     if (!response.ok) {
-      if (response.status === 400) {
-        const raw: unknown = await response.json().catch(() => null);
-
-        const errorResponse = z
-          .object({
-            error: z.string(),
-          })
-          .safeParse(raw);
-
-        if (
-          errorResponse.success &&
-          errorResponse.data.error === 'invalid_grant'
-        ) {
-          throw new RefreshTokenRejectedError();
-        }
+      if (await this._isInvalidGrant(response)) {
+        throw new RefreshTokenRejectedError();
       }
 
       throw new OidcProviderUnavailableError();
@@ -237,11 +209,11 @@ export class OidcProvider {
 
     const response = await this._requestToken(client, body);
 
-    if (response.status === 400 || response.status === 401) {
-      throw new OidcExchangeRejectedError();
-    }
-
     if (!response.ok) {
+      if (await this._isInvalidGrant(response)) {
+        throw new OidcExchangeRejectedError();
+      }
+
       throw new OidcProviderUnavailableError();
     }
 
@@ -285,6 +257,17 @@ export class OidcProvider {
     };
   }
 
+  private async _isInvalidGrant(response: Response): Promise<boolean> {
+    if (response.status !== 400) {
+      return false;
+    }
+
+    const raw: unknown = await response.json().catch(() => null);
+    const parsed = z.object({ error: z.string() }).safeParse(raw);
+
+    return parsed.success && parsed.data.error === 'invalid_grant';
+  }
+
   private async _requestToken(
     client: OidcClient,
     body: URLSearchParams,
@@ -294,7 +277,7 @@ export class OidcProvider {
     ).toString('base64');
 
     try {
-      return await fetch(`${this._issuer}/protocol/openid-connect/token`, {
+      return await fetch(`${this._jwks.issuer}/protocol/openid-connect/token`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
@@ -314,8 +297,8 @@ export class OidcProvider {
     clientId: string,
     expectedNonce: string,
   ) {
-    const { payload } = await jwtVerify(token, this._jwks, {
-      issuer: this._issuer,
+    const { payload } = await jwtVerify(token, this._jwks.keys, {
+      issuer: this._jwks.issuer,
       audience: clientId,
       algorithms: ['RS256'],
       clockTolerance: '5s',
@@ -351,8 +334,8 @@ export class OidcProvider {
       infer: true,
     });
 
-    const { payload } = await jwtVerify(token, this._jwks, {
-      issuer: this._issuer,
+    const { payload } = await jwtVerify(token, this._jwks.keys, {
+      issuer: this._jwks.issuer,
       audience,
       algorithms: ['RS256'],
       clockTolerance: '5s',
@@ -396,8 +379,8 @@ export class OidcProvider {
       throw new OidcVerificationError('Invalid original identity context');
     }
 
-    const { payload } = await jwtVerify(input.token, this._jwks, {
-      issuer: this._issuer,
+    const { payload } = await jwtVerify(input.token, this._jwks.keys, {
+      issuer: this._jwks.issuer,
       audience: input.clientId,
       algorithms: ['RS256'],
       requiredClaims: ['sub', 'iat', 'exp'],

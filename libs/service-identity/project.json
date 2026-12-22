@@ -1,0 +1,9 @@
+{
+  "name": "service-identity",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/service-identity/src",
+  "projectType": "library",
+  "tags": ["scope:server"],
+  "// targets": "to see all targets run: nx show project service-identity --web",
+  "targets": {}
+}

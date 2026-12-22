@@ -36,22 +36,18 @@ import {
   OAuthAccessDeniedError,
   OAuthStateInvalidError,
 } from './oauth.errors';
-
-const JWKS_UNAVAILABLE_CODES = new Set([
-  'ERR_JWKS_TIMEOUT',
-  'ERR_JWKS_INVALID',
-  'ERR_JOSE_GENERIC',
-]);
-
-const isJwksUnavailable = (error: unknown): boolean =>
-  error instanceof joseErrors.JOSEError &&
-  JWKS_UNAVAILABLE_CODES.has(error.code);
+import {
+  AuthRpcPermission,
+  RequireAuthRpcPermission,
+} from '../grpc-security/auth-rpc-permission';
+import { isJwksUnavailable } from '../jwks-unavailable.util';
 
 @Controller()
 @AuthServiceControllerMethods()
 export class OAuthController implements AuthServiceController {
   constructor(private readonly _oauthService: OAuthService) {}
 
+  @RequireAuthRpcPermission(AuthRpcPermission.LOGIN_START)
   async startAuthentication(
     request: StartAuthenticationRequest,
   ): Promise<StartAuthenticationResponse> {
@@ -92,6 +88,7 @@ export class OAuthController implements AuthServiceController {
    * 3. Execute domain logic.
    * 4. Map domain result to gRPC response.
    * */
+  @RequireAuthRpcPermission(AuthRpcPermission.LOGIN_COMPLETE)
   async completeAuthentication(
     request: CompleteAuthenticationRequest,
   ): Promise<CompleteAuthenticationResponse> {
@@ -185,6 +182,7 @@ export class OAuthController implements AuthServiceController {
     }
   }
 
+  @RequireAuthRpcPermission(AuthRpcPermission.TOKEN_REFRESH)
   async refreshTokens(
     request: RefreshTokensRequest,
   ): Promise<RefreshTokensResponse> {

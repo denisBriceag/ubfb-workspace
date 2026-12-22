@@ -5,6 +5,12 @@ import { RpcException } from '@nestjs/microservices';
 
 import { createRemoteJWKSet, errors, jwtVerify, type JWTPayload } from 'jose';
 
+const JWKS_UNAVAILABLE_CODES = new Set([
+  'ERR_JWKS_TIMEOUT',
+  'ERR_JWKS_INVALID',
+  'ERR_JOSE_GENERIC',
+]);
+
 @Injectable()
 export class GrpcTokenVerifier {
   private readonly _issuer: string;
@@ -43,7 +49,10 @@ export class GrpcTokenVerifier {
 
       return payload;
     } catch (error) {
-      if (error instanceof errors.JWKSTimeout) {
+      if (
+        error instanceof errors.JOSEError &&
+        JWKS_UNAVAILABLE_CODES.has(error.code)
+      ) {
         throw new RpcException({
           code: status.UNAVAILABLE,
           message: 'Identity provider keys unavailable',

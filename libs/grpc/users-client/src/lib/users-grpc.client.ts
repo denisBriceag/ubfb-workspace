@@ -1,10 +1,9 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
-
 import type { ClientGrpc } from '@nestjs/microservices';
 
+import { Metadata } from '@grpc/grpc-js';
 import { firstValueFrom, timeout } from 'rxjs';
 
-import { USERS_GRPC_CLIENT } from './users-grpc.const';
 import {
   EnsureUserResponse,
   GetUserByIdentityResponse,
@@ -12,8 +11,9 @@ import {
   USERS_SERVICE_NAME,
   UsersServiceClient,
 } from '@ubfb-workspace/grpc-contracts/users';
-import { UsersServiceTokenProvider } from './users-service-token.provider';
-import { Metadata } from '@grpc/grpc-js';
+import { ServiceAccessTokenProvider } from '@ubfb-workspace/service-identity';
+
+import { USERS_GRPC_CLIENT } from './users-grpc.const';
 
 @Injectable()
 export class UsersGrpcClient implements OnModuleInit {
@@ -22,7 +22,7 @@ export class UsersGrpcClient implements OnModuleInit {
   constructor(
     @Inject(USERS_GRPC_CLIENT)
     private readonly _client: ClientGrpc,
-    private readonly _serviceTokens: UsersServiceTokenProvider,
+    private readonly _serviceTokens: ServiceAccessTokenProvider,
   ) {}
 
   onModuleInit(): void {

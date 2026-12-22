@@ -15,7 +15,7 @@ interface CachedToken {
 }
 
 @Injectable()
-export class UsersServiceTokenProvider {
+export class ServiceAccessTokenProvider {
   private _cached: CachedToken | null = null;
   private _pending: Promise<string> | null = null;
 
@@ -39,6 +39,12 @@ export class UsersServiceTokenProvider {
     }
 
     return this._pending;
+  }
+
+  invalidate(rejectedToken: string): void {
+    if (this._cached?.value === rejectedToken) {
+      this._cached = null;
+    }
   }
 
   private async _requestToken(): Promise<string> {

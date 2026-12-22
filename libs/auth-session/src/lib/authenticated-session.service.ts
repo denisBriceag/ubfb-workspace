@@ -21,6 +21,7 @@ import {
   SessionStore,
 } from '@ubfb-workspace/session';
 import { AuthGrpcClient } from '@ubfb-workspace/auth-client';
+import { isServiceTokenRejected } from '@ubfb-workspace/service-identity';
 
 const WAIT_INTERVAL_MS = 250;
 const MAX_WAIT_MS = 18_000;
@@ -59,6 +60,7 @@ export class AuthenticatedSessionService {
    */
   private async _refreshInternal(sessionId: string): Promise<SessionRecord> {
     const deadline = Date.now() + MAX_WAIT_MS;
+    let retriedServiceToken = false;
 
     while (Date.now() < deadline) {
       const current = await this._readSession(sessionId);
@@ -67,6 +69,7 @@ export class AuthenticatedSessionService {
         return current;
       }
 
+      const metadata = await this._authGrpcClient.createServiceMetadata();
       const owner = randomUUID();
       const acquired = await this._sessions.tryAcquireRefreshLock(
         sessionId,
@@ -89,13 +92,22 @@ export class AuthenticatedSessionService {
         let refreshed: Awaited<ReturnType<AuthGrpcClient['refreshTokens']>>;
 
         try {
-          refreshed = await this._authGrpcClient.refreshTokens({
-            application: this._application,
-            refreshToken: locked.refreshToken,
-            expectedIdentityId: locked.identityId,
-            originalIdToken: locked.idToken,
-          });
+          refreshed = await this._authGrpcClient.refreshTokens(
+            {
+              application: this._application,
+              refreshToken: locked.refreshToken,
+              expectedIdentityId: locked.identityId,
+              originalIdToken: locked.idToken,
+            },
+            metadata,
+          );
         } catch (error) {
+          if (!retriedServiceToken && isServiceTokenRejected(error)) {
+            retriedServiceToken = true;
+
+            continue;
+          }
+
           const grpcCode = (error as { code?: unknown } | null)?.code;
 
           if (
