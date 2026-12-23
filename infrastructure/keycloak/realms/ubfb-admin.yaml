@@ -1,0 +1,75 @@
+realm: UBFB-ADMIN
+enabled: true
+
+displayName: UBFB Admin
+
+# Admin accounts are invitation-only.
+registrationAllowed: false
+
+loginWithEmailAllowed: true
+resetPasswordAllowed: true
+verifyEmail: true
+
+bruteForceProtected: true
+passwordPolicy: length(12)
+
+# Verification and recovery emails; defaults to a Mailpit on the host.
+smtpServer:
+  host: $(env:SMTP_HOST:-host.docker.internal)
+  port: $(env:SMTP_PORT:-1025)
+  from: $(env:SMTP_FROM:-no-reply@ubfb.local)
+
+clients:
+  # Resource server: only the token audience and the owner of roles.
+  - clientId: backend-api
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+
+  - clientId: admin-web-gateway
+    name: Admin Web Gateway
+
+    enabled: true
+    protocol: openid-connect
+
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:ADMIN_WEB_GATEWAY_SECRET)
+
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+
+    redirectUris:
+      - $(env:OIDC_ADMIN_GATEWAY_REDIRECT_URI:-http://localhost:3000/api/auth/callback)
+
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: $(env:FE_ADMIN_URL:-http://localhost:4200)/login
+
+    # The Auth Service requires this audience in access tokens.
+    protocolMappers:
+      - name: Audience mapper
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          included.client.audience: backend-api
+          id.token.claim: 'false'
+          lightweight.claim: 'false'
+          access.token.claim: 'true'
+          introspection.token.claim: 'true'
+
+# Must match STAFF_ROLES in libs/contracts/src/auth/roles.enum.ts.
+roles:
+  client:
+    backend-api:
+      - name: SUPER_ADMIN
+      - name: ADMIN
+      - name: CONTENT_MANAGER
+      - name: ORDER_MANAGER

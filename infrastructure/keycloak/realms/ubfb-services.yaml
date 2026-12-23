@@ -1,0 +1,85 @@
+# Service-to-service authentication. This realm existed before IaC: anything not
+# listed here (web gateway clients, business roles, users) is left untouched.
+realm: UBFB
+enabled: true
+
+registrationAllowed: false
+
+clients:
+  - clientId: backend-api
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+
+  - clientId: admin-gateway-s2s
+    enabled: true
+    protocol: openid-connect
+
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:ADMIN_GATEWAY_S2S_SECRET)
+
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+
+    protocolMappers: &backend-api-audience
+      - name: Audience mapper
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          included.client.audience: backend-api
+          id.token.claim: 'false'
+          lightweight.claim: 'false'
+          access.token.claim: 'true'
+          introspection.token.claim: 'true'
+
+  - clientId: storefront-gateway-s2s
+    enabled: true
+    protocol: openid-connect
+
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:STOREFRONT_GATEWAY_S2S_SECRET)
+
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: true
+
+    protocolMappers: *backend-api-audience
+
+# Must match AuthRpcPermission in apps/server/auth/src/app/grpc-security.
+roles:
+  client:
+    backend-api:
+      - name: auth.login.start
+        description: Begins OAuth Login
+      - name: auth.login.complete
+        description: Completes OAuth Login
+      - name: auth.token.refresh
+        description: Refreshes tokens
+
+# Service accounts only, never people. These role lists are exact: a role
+# granted elsewhere but missing here is revoked on the next run.
+users:
+  - username: service-account-admin-gateway-s2s
+    enabled: true
+    serviceAccountClientId: admin-gateway-s2s
+    clientRoles:
+      backend-api: &auth-permissions
+        - auth.login.start
+        - auth.login.complete
+        - auth.token.refresh
+
+  - username: service-account-storefront-gateway-s2s
+    enabled: true
+    serviceAccountClientId: storefront-gateway-s2s
+    clientRoles:
+      backend-api: *auth-permissions

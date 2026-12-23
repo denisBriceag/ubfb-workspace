@@ -1,0 +1,86 @@
+realm: UBFB-STOREFRONT
+enabled: true
+
+displayName: UBFB Storefront
+
+# Customers can create their own accounts.
+registrationAllowed: true
+
+loginWithEmailAllowed: true
+resetPasswordAllowed: true
+verifyEmail: true
+
+bruteForceProtected: true
+passwordPolicy: length(12)
+
+# Verification and recovery emails; defaults to a Mailpit on the host.
+smtpServer:
+  host: $(env:SMTP_HOST:-host.docker.internal)
+  port: $(env:SMTP_PORT:-1025)
+  from: $(env:SMTP_FROM:-no-reply@ubfb.local)
+
+clients:
+  # Resource server: only the token audience and the owner of roles.
+  - clientId: backend-api
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+
+  - clientId: storefront-web-gateway
+    name: Storefront Web Gateway
+
+    enabled: true
+    protocol: openid-connect
+
+    publicClient: false
+    clientAuthenticatorType: client-secret
+    secret: $(env:STOREFRONT_WEB_GATEWAY_SECRET)
+
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+
+    redirectUris:
+      - $(env:OIDC_STOREFRONT_GATEWAY_REDIRECT_URI:-http://localhost:3001/api/auth/callback)
+
+    attributes:
+      pkce.code.challenge.method: S256
+      post.logout.redirect.uris: $(env:FE_STOREFRONT_URL:-http://localhost:4201)/
+
+    # The Auth Service requires this audience in access tokens.
+    protocolMappers:
+      - name: Audience mapper
+        protocol: openid-connect
+        protocolMapper: oidc-audience-mapper
+        consentRequired: false
+        config:
+          included.client.audience: backend-api
+          id.token.claim: 'false'
+          lightweight.claim: 'false'
+          access.token.claim: 'true'
+          introspection.token.claim: 'true'
+
+roles:
+  client:
+    backend-api:
+      - name: CUSTOMER
+  realm:
+    # Every new account becomes a CUSTOMER. The other entries are Keycloak's own
+    # defaults; config-cli removes any that are not listed.
+    - name: default-roles-ubfb-storefront
+      composite: true
+      composites:
+        realm:
+          - offline_access
+          - uma_authorization
+        client:
+          account:
+            - manage-account
+            - view-profile
+          backend-api:
+            - CUSTOMER

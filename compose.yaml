@@ -56,7 +56,7 @@ services:
       retries: 10
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.1
+    image: quay.io/keycloak/keycloak:26.8.4
     container_name: ubfb-keycloak
     restart: unless-stopped
     command:
@@ -75,6 +75,49 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  keycloak-config:
+    image: quay.io/adorsys/keycloak-config-cli:6.6.0-26.8.1
+    profiles:
+      - setup
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_USER: ${KEYCLOAK_ADMIN_USERNAME}
+      KEYCLOAK_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_AVAILABILITYCHECK_ENABLED: "true"
+
+      IMPORT_VARSUBSTITUTION_ENABLED: "true"
+      IMPORT_CACHE_ENABLED: "false"
+
+      IMPORT_MANAGED_CLIENT: no-delete
+      IMPORT_MANAGED_ROLE: no-delete
+      IMPORT_MANAGED_CLIENTSCOPE: no-delete
+      IMPORT_MANAGED_SCOPEMAPPING: no-delete
+      IMPORT_MANAGED_CLIENTSCOPEMAPPING: no-delete
+      IMPORT_MANAGED_GROUP: no-delete
+      IMPORT_MANAGED_REQUIREDACTION: no-delete
+      IMPORT_MANAGED_COMPONENT: no-delete
+      IMPORT_MANAGED_SUBCOMPONENT: no-delete
+      IMPORT_MANAGED_AUTHENTICATIONFLOW: no-delete
+      IMPORT_MANAGED_IDENTITYPROVIDER: no-delete
+      IMPORT_MANAGED_IDENTITYPROVIDERMAPPER: no-delete
+
+      ADMIN_GATEWAY_S2S_SECRET:
+      STOREFRONT_GATEWAY_S2S_SECRET:
+      ADMIN_WEB_GATEWAY_SECRET:
+      STOREFRONT_WEB_GATEWAY_SECRET:
+
+      OIDC_ADMIN_GATEWAY_REDIRECT_URI:
+      OIDC_STOREFRONT_GATEWAY_REDIRECT_URI:
+      FE_ADMIN_URL:
+      FE_STOREFRONT_URL:
+      SMTP_HOST:
+      SMTP_PORT:
+      SMTP_FROM:
+    volumes:
+      - ./infrastructure/keycloak/realms:/config:ro
+    depends_on:
+      - keycloak
 
 volumes:
   postgres_data:
